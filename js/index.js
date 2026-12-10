@@ -1,8 +1,21 @@
 const taskManager = new TaskManager();
 
+taskManager.load();
+
 const taskForm = document.querySelector('#taskForm');
-const formAlert = document.querySelector('#formAlert');
 const taskList = document.querySelector('#taskList');
+const feedbackToast = document.querySelector('#feedbackToast');
+const feedbackToastTitle = document.querySelector('#feedbackToastTitle');
+const feedbackToastMessage = document.querySelector('#feedbackToastMessage');
+
+function showFeedbackToast(title, message, type) {
+  feedbackToastTitle.textContent = title;
+  feedbackToastMessage.textContent = message;
+  feedbackToast.classList.remove('text-bg-success', 'text-bg-danger');
+  feedbackToast.classList.add(type === 'success' ? 'text-bg-success' : 'text-bg-danger');
+
+  bootstrap.Toast.getOrCreateInstance(feedbackToast, { delay: 4000 }).show();
+}
 
 function validFormFieldInput(data) {
   return Boolean(
@@ -24,15 +37,19 @@ taskForm.addEventListener('submit', function (event) {
   };
 
   if (!validFormFieldInput(data)) {
-    formAlert.classList.remove('d-none');
+    showFeedbackToast(
+      'Revisa el formulario',
+      'Por favor completa todos los campos obligatorios.',
+      'error'
+    );
     return;
   }
 
-  formAlert.classList.add('d-none');
   taskManager.addTask(data.name.trim(), data.description.trim(), data.dueDate, data.status);
   taskManager.save();
   taskManager.render();
   taskForm.reset();
+  showFeedbackToast('Tarea creada', 'La tarea se agregó correctamente.', 'success');
 });
 
 taskList.addEventListener('click', function (event) {

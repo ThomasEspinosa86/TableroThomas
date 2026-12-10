@@ -1,26 +1,31 @@
 class TaskManager {
   constructor(currentId = 0) {
     this.currentId = currentId;
-    this.tasks = this.load();
+    this.tasks = [];
   }
 
   load() {
-    try {
-      const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
-      if (!Array.isArray(tasks)) return [];
+    const tasksJson = localStorage.getItem('tasks');
 
-      tasks.forEach((task) => {
-        task.id = Number(task.id);
-      });
+    if (tasksJson) {
+      try {
+        const tasks = JSON.parse(tasksJson);
+        this.tasks = Array.isArray(tasks) ? tasks : [];
+      } catch (error) {
+        console.error('No se pudieron cargar las tareas:', error);
+        this.tasks = [];
+      }
+    }
 
-      this.currentId = tasks.reduce(
+    const currentId = localStorage.getItem('currentId');
+
+    if (currentId) {
+      this.currentId = Number(currentId);
+    } else {
+      this.currentId = this.tasks.reduce(
         (highestId, task) => Math.max(highestId, Number(task.id) || 0),
-        this.currentId
+        0
       );
-      return tasks;
-    } catch (error) {
-      console.error('No se pudieron cargar las tareas:', error);
-      return [];
     }
   }
 
@@ -61,7 +66,11 @@ class TaskManager {
   }
 
   save() {
-    localStorage.setItem('tasks', JSON.stringify(this.tasks));
+    const tasksJson = JSON.stringify(this.tasks);
+    localStorage.setItem('tasks', tasksJson);
+
+    const currentId = String(this.currentId);
+    localStorage.setItem('currentId', currentId);
   }
 
   formatDate(date) {
