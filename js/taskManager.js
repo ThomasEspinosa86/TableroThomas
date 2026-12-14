@@ -41,7 +41,7 @@ class TaskManager {
       description,
       dueDate,
       status,
-      completed: false
+      completed: status === 'Completada'
     });
   }
 
@@ -55,6 +55,17 @@ class TaskManager {
     }
 
     this.tasks = newTasks;
+  }
+
+  updateTask(taskId, name, description, status) {
+    const task = this.tasks.find((item) => item.id === taskId);
+    if (!task) return false;
+
+    task.name = name;
+    task.description = description;
+    task.status = status;
+    task.completed = status === 'Completada';
+    return true;
   }
 
   toggleTask(taskId) {
@@ -91,7 +102,7 @@ class TaskManager {
 
     return `
       <div class="col-12 col-lg-6">
-        <div class="card h-100 task-card${completedClass}" data-task-id="${task.id}">
+        <div class="card notebook-card h-100 task-card${completedClass}" data-task-id="${task.id}">
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <h3 class="h6 card-title mb-0">${this.escapeHtml(task.name)}</h3>
@@ -100,10 +111,13 @@ class TaskManager {
             <p class="card-text text-secondary">${this.escapeHtml(task.description)}</p>
             <small class="text-muted">Fecha de entrega: ${this.formatDate(task.dueDate)}</small>
             <div class="task-actions">
-              <button type="button" class="done-button btn btn-outline-success btn-sm">
+              <button type="button" class="edit-button btn btn-primary btn-sm">
+                Editar
+              </button>
+              <button type="button" class="done-button btn btn-primary btn-sm">
                 ${task.completed ? 'Marcar como pendiente' : 'Marcar como hecho'}
               </button>
-              <button type="button" class="delete-button btn btn-danger btn-sm">
+              <button type="button" class="delete-button btn btn-primary btn-sm">
                 Eliminar
               </button>
             </div>
@@ -119,9 +133,14 @@ class TaskManager {
     return element.innerHTML;
   }
 
-  render() {
+  render(statusFilter = null) {
     const taskList = document.querySelector('#taskList');
     if (!taskList) return;
+
+    const completedCount = this.tasks.filter((task) => task.completed).length;
+    const pendingCount = this.tasks.length - completedCount;
+    document.querySelector('#pendingTaskCount').textContent = String(pendingCount);
+    document.querySelector('#completedTaskCount').textContent = String(completedCount);
 
     if (this.tasks.length === 0) {
       taskList.innerHTML = `
@@ -134,7 +153,31 @@ class TaskManager {
       return;
     }
 
-    taskList.innerHTML = this.tasks
+    const visibleTasks = this.tasks.filter((task) => {
+      const taskStatus = task.completed ? 'Completada' : task.status;
+      return !statusFilter || taskStatus === statusFilter;
+    });
+
+    if (visibleTasks.length === 0) {
+      taskList.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-light border text-center mb-0">
+            No hay tareas con estado "${this.escapeHtml(statusFilter)}".
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    taskList.innerHTML = visibleTasks
+      .slice()
+      .sort((firstTask, secondTask) => {
+        const firstDate = firstTask.dueDate || '';
+        const secondDate = secondTask.dueDate || '';
+        if (!firstDate) return secondDate ? 1 : 0;
+        if (!secondDate) return -1;
+        return firstDate.localeCompare(secondDate);
+      })
       .map((task) => this.createTaskHtml(task))
       .join('');
   }
