@@ -146,7 +146,7 @@ class TaskManager {
       taskList.innerHTML = `
         <div class="col-12">
           <div class="alert alert-light border text-center mb-0">
-            No hay tareas. Agrega una usando el formulario.
+            Aun no tienes tareas, usa la libreta para cambiar agregar tus tareas
           </div>
         </div>
       `;

@@ -13,7 +13,7 @@
 <body>
   <header class="bg-primary text-white py-3 mb-4">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <h1 class="h3 mb-0">Planificador de Tareas</h1>
+      <h1 class="h3 mb-0">Libreta de tareas</h1>
       <div class="d-flex align-items-center gap-2 ms-auto">
         <div class="dropdown">
           <button id="fontMenuButton" class="btn btn-primary dropdown-toggle text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -52,8 +52,8 @@
             <h2 class="h5 card-title">Nueva tarea</h2>
             <form id="taskForm" novalidate>
               <div class="mb-3">
-                <label for="newTaskNameInput" class="form-label">Nombre</label>
-                <input type="text" class="form-control" id="newTaskNameInput" placeholder="Ej: Estudiar Java">
+                <label for="newTaskNameInput" class="form-label">Nombre de tu tarea</label>
+                <input type="text" class="form-control" id="newTaskNameInput" placeholder="aqui escribe algo que te recuerde lo que debes hacer">
               </div>
               <div class="mb-3">
                 <label for="newTaskDescriptionInput" class="form-label">Descripción</label>
@@ -79,10 +79,10 @@
       </section>
 
       <section class="col-12 col-md-8">
-        <h2 class="h5">Mis tareas</h2>
+        <h2 class="h5">Mi lista de tareas</h2>
         <div class="task-summary d-flex flex-wrap gap-2 mb-3" aria-live="polite" aria-atomic="true">
-          <span class="task-count pending-count">Por hacer: <strong id="pendingTaskCount">0</strong></span>
-          <span class="task-count completed-count">Completadas: <strong id="completedTaskCount">0</strong></span>
+          <span class="task-count pending-count">Mis tareas por hacer: <strong id="pendingTaskCount">0</strong></span>
+          <span class="task-count completed-count">Mis tareas por completar: <strong id="completedTaskCount">0</strong></span>
         </div>
         <nav class="task-filter-bar d-flex flex-wrap gap-2 mb-3" aria-label="Filtrar tareas por estado">
           <button type="button" class="btn btn-primary" data-task-filter="En proceso" aria-pressed="false">En proceso</button>
